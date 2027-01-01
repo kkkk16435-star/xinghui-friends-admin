@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星绘·好友版 管理后台</title>
+<style>
+:root{--bg:#090614;--panel:rgba(255,255,255,.055);--panel-strong:rgba(255,255,255,.085);--line:rgba(255,255,255,.1);--line-strong:rgba(190,165,255,.28);--text:#f6f2ff;--muted:#aba0c4;--accent:#b79cff;--accent-strong:#8f6bff;--gold:#f2c777;--ok:#6fe3b4;--warn:#f2c777;--danger:#ff8ea3;--input:rgba(10,7,22,.62);}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+body{background:radial-gradient(900px 520px at 12% -8%,rgba(124,86,255,.28),transparent 62%),radial-gradient(880px 520px at 95% 0%,rgba(242,199,119,.12),transparent 55%),radial-gradient(700px 640px at 60% 108%,rgba(95,62,210,.2),transparent 65%),#090614;min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+
+.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{width:min(420px,100%);padding:34px;border-radius:26px;background:linear-gradient(165deg,rgba(255,255,255,.1),rgba(255,255,255,.045));border:1px solid var(--line);box-shadow:0 28px 80px rgba(0,0,0,.45);backdrop-filter:blur(24px)}
+.brand-mark{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#9b7bff,#6e46e0 62%,#f2c777);color:#160f2b;font-weight:900;font-size:22px;box-shadow:0 10px 30px rgba(139,104,255,.3);margin-bottom:18px}
+.login-card h1{margin:0;font-size:23px;letter-spacing:.02em}
+.login-card .sub{margin:6px 0 24px;color:var(--muted);font-size:13px}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:15px}
+.field>span{font-size:12px;color:var(--muted);font-weight:600}
+.field input,.field select,.field textarea{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--input);color:var(--text);outline:none;transition:border-color .16s,background .16s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);background:rgba(20,14,40,.86)}
+.field input::placeholder,.field textarea::placeholder{color:rgba(203,193,228,.45)}
+.field small{font-size:11px;color:var(--muted);line-height:1.45}
+.login-card button[type=submit]{width:100%;padding:12px;border:0;border-radius:12px;background:linear-gradient(135deg,#a485ff,#7e58f2);color:white;font-weight:700;margin-top:6px}
+.login-error{min-height:18px;margin:12px 0 0;color:var(--danger);font-size:12px;text-align:center}
+
+.layout{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:100vh}
+.sidebar{padding:26px 16px 20px;border-right:1px solid var(--line);background:rgba(10,7,22,.44);backdrop-filter:blur(18px);display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh}
+.side-brand{display:flex;align-items:center;gap:11px;padding:0 8px}
+.side-brand .brand-mark{width:38px;height:38px;border-radius:12px;font-size:17px;margin:0}
+.side-brand strong{display:block;font-size:15px}
+.side-brand span{display:block;font-size:11px;color:var(--muted);margin-top:2px;letter-spacing:.06em}
+.nav{display:flex;flex-direction:column;gap:6px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--muted);text-align:left;font-size:13px;font-weight:600}
+.nav button:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.nav button.active{background:linear-gradient(135deg,rgba(160,130,255,.22),rgba(160,130,255,.08));border-color:var(--line-strong);color:var(--text)}
+.nav .ico{width:18px;text-align:center;font-size:15px}
+.side-foot{margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+.side-user{display:flex;align-items:center;gap:10px;padding:0 6px 12px}
+.avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(183,156,255,.2);color:#d9ccff;font-weight:700;font-size:13px}
+.side-user strong{display:block;font-size:12px}
+.side-user span{display:block;font-size:11px;color:var(--muted)}
+.logout-btn{width:100%;padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);font-size:12px}
+.logout-btn:hover{color:var(--text);border-color:var(--line-strong)}
+
+.main{padding:28px 32px 50px;min-width:0}
+.topbar{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:24px}
+.topbar h1{margin:0;font-size:23px;letter-spacing:.01em}
+.topbar p{margin:7px 0 0;color:var(--muted);font-size:12.5px}
+.cloud-chip{flex:none;display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.045);color:var(--muted);font-size:11.5px}
+.cloud-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px rgba(111,227,180,.8)}
+.view-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:16px}
+.view-head .hint{font-size:12px;color:var(--muted);line-height:1.6}
+.btn{padding:9px 14px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font-size:12.5px;font-weight:600;transition:transform .14s,background .16s,border-color .16s}
+.btn:hover{background:rgba(255,255,255,.09);border-color:var(--line-strong)}
+.btn:active{transform:scale(.975)}
+.btn.primary{border-color:transparent;background:linear-gradient(135deg,#a485ff,#7e58f2);color:#fff;box-shadow:0 8px 22px rgba(126,88,242,.22)}
+.btn.primary:hover{filter:brightness(1.06);background:linear-gradient(135deg,#ad90ff,#8965f5)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--danger);border-color:rgba(255,142,163,.24);background:rgba(255,142,163,.07)}
+.btn.sm{padding:6px 9px;font-size:11.5px;border-radius:9px}
+.btn:disabled{opacity:.55;cursor:default}
+
+.channel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.channel-card{padding:20px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.035));backdrop-filter:blur(16px);display:flex;flex-direction:column;gap:13px;min-width:0}
+.channel-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.channel-title{display:flex;gap:11px;align-items:center}
+.kind-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(183,156,255,.14);border:1px solid rgba(183,156,255,.2);color:#d8c9ff;font-size:16px;font-weight:700}
+.channel-title strong{display:block;font-size:15px}
+.channel-title small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.status{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.status.ready{color:var(--ok);background:rgba(111,227,180,.1)}
+.status.off{color:var(--muted);background:rgba(255,255,255,.06)}
+.status.warn{color:var(--warn);background:rgba(242,199,119,.1)}
+.channel-card .field{margin:0}
+.channel-row{display:flex;gap:10px;align-items:center}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none}
+.switch input{accent-color:#9878ff;width:15px;height:15px}
+.channel-actions{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.channel-meta{font-size:11px;color:var(--muted)}
+.test-result{font-size:11.5px;line-height:1.55;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);word-break:break-word}
+.test-result.ok{color:#b9f6de;border-color:rgba(111,227,180,.22);background:rgba(111,227,180,.07)}
+.test-result.bad{color:#ffc2ce;border-color:rgba(255,142,163,.22);background:rgba(255,142,163,.07)}
+.model-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.model-chip{padding:3px 7px;border-radius:7px;border:1px solid rgba(183,156,255,.22);background:rgba(183,156,255,.1);color:#d9ccff;font-size:10.5px;cursor:pointer}
+.model-chip:hover{background:rgba(183,156,255,.2)}
+
+.table-wrap{border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.045);overflow:auto;backdrop-filter:blur(16px)}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th{font-size:11px;letter-spacing:.05em;color:var(--muted);font-weight:600;text-align:left;padding:13px 15px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 15px;border-bottom:1px solid rgba(255,255,255,.055);font-size:12.5px;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(255,255,255,.028)}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+.pill{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(183,156,255,.12);color:#d7c9ff;white-space:nowrap}
+.pill.gold{background:rgba(242,199,119,.12);color:#f6d58f}
+.pill.ok{background:rgba(111,227,180,.11);color:#a8f2d6}
+.pill.danger{background:rgba(255,142,163,.12);color:#ffb3c2}
+.pill.muted{background:rgba(255,255,255,.07);color:var(--muted)}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.empty{padding:30px 18px;text-align:center;color:var(--muted);font-size:12.5px}
+.user-quota{font-weight:700;color:#f4e7ff}
+.user-quota small{font-weight:400;color:var(--muted);font-size:10.5px;margin-left:2px}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(4,2,12,.66);backdrop-filter:blur(7px);display:grid;place-items:center;padding:20px;z-index:50;animation:fadeIn .16s ease}
+.modal{width:min(520px,100%);max-height:min(86vh,760px);overflow:auto;border-radius:22px;border:1px solid var(--line-strong);background:linear-gradient(165deg,#1b1431,#110c22 68%);box-shadow:0 30px 90px rgba(0,0,0,.55);padding:22px;animation:popIn .18s ease}
+.modal.wide{width:min(780px,100%)}
+.modal h2{margin:0 0 4px;font-size:17px}
+.modal-sub{margin:0 0 18px;font-size:12px;color:var(--muted);line-height:1.55}
+.modal-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.ledger-table{width:100%;min-width:560px}
+.ledger-table td,.ledger-table th{padding:9px 10px;font-size:11.5px}
+.ledger-scroll{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.amount-plus{color:var(--ok)}
+.amount-minus{color:var(--danger)}
+.toast-wrap{position:fixed;top:18px;right:18px;z-index:80;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{padding:10px 14px;border-radius:11px;border:1px solid var(--line-strong);background:rgba(24,17,44,.96);box-shadow:0 12px 36px rgba(0,0,0,.35);font-size:12.5px;animation:slideIn .2s ease;max-width:340px}
+.toast.ok{border-color:rgba(111,227,180,.35);color:#c5f7e4}
+.toast.err{border-color:rgba(255,142,163,.35);color:#ffc2ce}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+
+@media (max-width:980px){.channel-grid{grid-template-columns:1fr}}
+@media (max-width:780px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto;padding:14px 16px;border-right:0;border-bottom:1px solid var(--line);gap:12px}
+  .side-brand{padding:0}
+  .nav{flex-direction:row;overflow:auto}
+  .nav button{white-space:nowrap;width:auto;padding:8px 11px}
+  .side-foot{margin:0;padding:0;border:0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .side-user{padding:0}
+  .logout-btn{width:auto}
+  .main{padding:20px 16px 40px}
+  .topbar{flex-direction:column}
+}
+@media (max-width:560px){.modal-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="login-screen" class="login-screen">
+  <form id="login-form" class="login-card" autocomplete="on">
+    <div class="brand-mark">星</div>
+    <h1>星绘·好友版</h1>
+    <p class="sub">管理员后台 · 配置渠道、模型、好友账号与额度</p>
+    <label class="field"><span>管理员账号</span><input id="login-user" name="username" placeholder="例如 admin" autocomplete="username" required></label>
+    <label class="field"><span>密码</span><input id="login-pass" name="password" type="password" placeholder="请输入后台密码" autocomplete="current-password" required></label>
+    <button type="submit" id="login-submit">登录管理后台</button>
+    <p id="login-error" class="login-error"></p>
+  </form>
+</div>
+
+<div id="app" class="layout" hidden>
+  <aside class="sidebar">
+    <div class="side-brand">
+      <div class="brand-mark">星</div>
+      <div><strong>星绘·好友版</strong><span>管理后台</span></div>
+    </div>
+    <nav class="nav" aria-label="管理导航">
+      <button type="button" data-view="channels" class="active"><span class="ico">◈</span>渠道配置</button>
+      <button type="button" data-view="models"><span class="ico">✦</span>模型与额度</button>
+      <button type="button" data-view="users"><span class="ico">◉</span>用户管理</button>
+    </nav>
+    <div class="side-foot">
+      <div class="side-user"><div class="avatar" id="admin-avatar">A</div><div><strong id="admin-name">管理员</strong><span>Owner · 管理员</span></div></div>
+      <button type="button" class="logout-btn" id="logout-btn">退出登录</button>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div><h1 id="view-title">渠道配置</h1><p id="view-sub">管理文本、生图、视频、音频四个上游 API 渠道与密钥</p></div>
+      <span class="cloud-chip">Supabase 云端已连接</span>
+    </header>
+    <section id="view-channels" class="view"></section>
+    <section id="view-models" class="view" hidden></section>
+    <section id="view-users" class="view" hidden></section>
+  </main>
+</div>
+<div id="modal-root"></div>
+<div id="toast-root" class="toast-wrap"></div>
+
+<script>
+(function () {
+  'use strict';
+  var SUPABASE_URL = 'https://bpzllgykjychmcrtfbxi.supabase.co';
+  var PUBLISHABLE_KEY = 'sb_publishable_M1hxM84rJFf9JaaV8La14w_kPNMHBTn';
+  var EMAIL_DOMAIN = 'friends.xinghui.local';
+  var SESSION_KEY = 'xh_friends_admin_session';
+  var API_BASE = 'https://bpzllgykjychmcrtfbxi.supabase.co/functions/v1/friends-admin';
+  var KIND_LABELS = { chat: '文本模型', image: '生图模型', video: '视频模型', audio: '音频模型' };
+  var KIND_ICONS = { chat: '文', image: '图', video: '视', audio: '音' };
+  var state = {
+    token: '',
+    refreshToken: '',
+    overview: null,
+    view: 'channels',
+    testResults: {},
+    editingModel: null
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(value) {
+    return String(value === null || value === undefined ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function fmtNum(value) {
+    var n = Number(value || 0);
+    if (!isFinite(n)) return '0';
+    return String(Math.round(n * 10000) / 10000);
+  }
+  function fmtTime(value) {
+    if (!value) return '-';
+    try {
+      var d = new Date(value);
+      return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return String(value); }
+  }
+
+  function toast(message, type) {
+    var root = $('toast-root');
+    var node = document.createElement('div');
+    node.className = 'toast ' + (type === 'err' ? 'err' : 'ok');
+    node.textContent = message;
+    root.appendChild(node);
+    setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 2800);
+  }
+
+  function saveSession() {
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        access_token: state.token,
+        refresh_token: state.refreshToken,
+        username: state.username || ''
+      }));
+    } catch (e) {}
+  }
+  function clearSession() {
+    state.token = '';
+    state.refreshToken = '';
+    state.username = '';
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+  function loadSession() {
+    try {
+      var raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return false;
+      var data = JSON.parse(raw);
+      if (!data || !data.access_token) return false;
+      state.token = data.access_token;
+      state.refreshToken = data.refresh_token || '';
+      state.username = data.username || '';
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function refreshSession() {
+    if (!state.refreshToken) return Promise.resolve(false);
+    return fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: state.refreshToken })
+    }).then(function (res) {
+      if (!res.ok) throw new Error('refresh failed');
+      return res.json();
+    }).then(function (data) {
+      if (!data.access_token) throw new Error('refresh failed');
+      state.token = data.access_token;
+      state.refreshToken = data.refresh_token || state.refreshToken;
+      saveSession();
+      return true;
+    }).catch(function () { return false; });
+  }
+
+  function api(path, options) {
+    options = options || {};
+    var headers = { Authorization: 'Bearer ' + state.token };
+    var init = { method: options.method || 'GET', headers: headers };
+    if (options.body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(options.body);
+    }
+    return fetch(API_BASE + path, init).then(function (res) {
+      if (res.status === 401 && state.refreshToken) {
+        return refreshSession().then(function (ok) {
+          if (ok) return api(path, options);
+          clearSession();
+          showLogin('登录已过期，请重新登录');
+          throw new Error('登录已过期，请重新登录');
+        });
+      }
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+        if (!res.ok) {
+          var msg = (data && data.error && data.error.message) || (data && data.message) || ('请求失败（' + res.status + '）');
+          if (res.status === 403 && data && data.error && data.error.code === 'FORBIDDEN') {
+            clearSession();
+            showLogin('当前账号不是管理员，无法进入后台');
+          }
+          throw new Error(msg);
+        }
+        return data;
+      });
+    });
+  }
+
+  function showLogin(message) {
+    $('app').hidden = true;
+    $('login-screen').hidden = false;
+    $('login-error').textContent = message || '';
+  }
+  function showApp() {
+    $('login-screen').hidden = true;
+    $('app').hidden = false;
+  }
+
+  function login(username, password) {
+    var u = String(username || '').trim().toLowerCase();
+    var email = u.indexOf('@') >= 0 ? u : (u + '@' + EMAIL_DOMAIN);
+    return fetch(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: password })
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+        if (!res.ok || !data || !data.access_token) {
+          var raw = (data && (data.error_description || data.msg || data.error || data.message)) || ('登录失败（' + res.status + '）');
+          if (/invalid/i.test(raw)) raw = '账号或密码错误';
+          throw new Error(raw);
+        }
+        state.token = data.access_token;
+        state.refreshToken = data.refresh_token || '';
+        state.username = u;
+        saveSession();
+        return loadOverview();
+      });
+    });
+  }
+
+  function loadOverview() {
+    return api('/overview').then(function (data) {
+      state.overview = data;
+      var admin = data.me || null;
+      if (!admin && data.users) {
+        for (var i = 0; i < data.users.length; i++) {
+          if (data.users[i].role === 'admin') { admin = data.users[i]; break; }
+        }
+      }
+      var name = (admin && (admin.display_name || admin.username)) || state.username || '管理员';
+      $('admin-name').textContent = name;
+      $('admin-avatar').textContent = String(name).slice(0, 1).toUpperCase();
+      showApp();
+      renderAll();
+      return data;
+    }).catch(function (err) {
+      throw err;
+    });
+  }
+
+  function renderAll() {
+    renderChannels();
+    renderModels();
+    renderUsers();
+    switchView(state.view);
+  }
+
+  function switchView(view) {
+    state.view = view;
+    var titles = {
+      channels: ['渠道配置', '管理文本、生图、视频、音频四个上游 API 渠道与密钥'],
+      models: ['模型与额度', '设置开放给好友的模型、显示名与每次调用扣除的额度'],
+      users: ['用户管理', '创建好友账号、发放或扣减额度、停用账号并查看额度流水']
+    };
+    var meta = titles[view] || titles.channels;
+    $('view-title').textContent = meta[0];
+    $('view-sub').textContent = meta[1];
+    var views = ['channels', 'models', 'users'];
+    for (var i = 0; i < views.length; i++) {
+      $('view-' + views[i]).hidden = views[i] !== view;
+    }
+    var buttons = document.querySelectorAll('.nav button');
+    for (var j = 0; j < buttons.length; j++) {
+      buttons[j].classList.toggle('active', buttons[j].getAttribute('data-view') === view);
+    }
+  }
+
+  function channelStatus(ch) {
+    if (!ch.base_url || !ch.has_key) return { cls: 'off', text: '未配置' };
+    if (!ch.enabled) return { cls: 'warn', text: '已停用' };
+    return { cls: 'ready', text: '已就绪' };
+  }
+
+  function renderChannels() {
+    var overview = state.overview;
+    if (!overview) return;
+    var models = overview.models || [];
+    var html = '<div class="channel-grid">';
+    for (var i = 0; i < overview.channels.length; i++) {
+      var ch = overview.channels[i];
+      var st = channelStatus(ch);
+      var count = 0;
+      for (var m = 0; m < models.length; m++) {
+        if (models[m].modes && models[m].modes[0] === ch.kind) count++;
+      }
+      var placeholder = ch.has_key ? ('已保存 ••••' + ch.key_last4 + '（留空保持不变）') : '请输入 API Key';
+      var test = state.testResults[ch.kind];
+      var testHtml = '';
+      if (test) {
+        if (test.ok) {
+          testHtml = '<div class="test-result ok">' + esc(test.message || '连接成功') + (test.models && test.models.length ? '<div class="model-chips">' + test.models.map(function (id) {
+            return '<button type="button" class="model-chip" data-use-model="' + esc(id) + '" data-use-kind="' + esc(ch.kind) + '">+ ' + esc(id) + '</button>';
+          }).join('') + '</div>' : '') + '</div>';
+        } else {
+          testHtml = '<div class="test-result bad">' + esc(test.message || '连接失败') + '</div>';
+        }
+      }
+      html += '<form class="channel-card" data-channel-form="' + esc(ch.kind) + '">' +
+        '<div class="channel-head"><div class="channel-title"><div class="kind-icon">' + esc(KIND_ICONS[ch.kind] || '★') + '</div><div><strong>' + esc(ch.label || KIND_LABELS[ch.kind]) + '</strong><small>' + count + ' 个已配置模型 · ' + (ch.updated_at ? '更新于 ' + fmtTime(ch.updated_at) : '尚未保存') + '</small></div></div>' +
+        '<span class="status ' + st.cls + '">' + st.text + '</span></div>' +
+        '<label class="field"><span>接口地址（Base URL）</span><input name="base_url" type="url" value="' + esc(ch.base_url) + '" placeholder="https://api.example.com/v1" autocomplete="off"></label>' +
+        '<label class="field"><span>API Key</span><input name="api_key" type="password" value="" placeholder="' + esc(placeholder) + '" autocomplete="new-password"></label>' +
+        '<div class="channel-actions"><label class="switch"><input type="checkbox" name="enabled"' + (ch.enabled ? ' checked' : '') + '>启用该渠道</label><span class="channel-meta">OpenAI 兼容接口 · Bearer 鉴权</span></div>' +
+        '<div class="channel-actions"><button type="submit" class="btn primary" data-save-kind="' + esc(ch.kind) + '">保存配置</button><button type="button" class="btn" data-test-kind="' + esc(ch.kind) + '">测试连接</button></div>' +
+        testHtml +
+        '</form>';
+    }
+    html += '</div>';
+    $('view-channels').innerHTML = html;
+
+    var forms = $('view-channels').querySelectorAll('[data-channel-form]');
+    for (var f = 0; f < forms.length; f++) {
+      forms[f].addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        saveChannelForm(this);
+      });
+    }
+    var testButtons = $('view-channels').querySelectorAll('[data-test-kind]');
+    for (var t = 0; t < testButtons.length; t++) {
+      testButtons[t].addEventListener('click', function () {
+        testChannel(this.getAttribute('data-test-kind'));
+      });
+    }
+    var chips = $('view-channels').querySelectorAll('[data-use-model]');
+    for (var c = 0; c < chips.length; c++) {
+      chips[c].addEventListener('click', function () {
+        openModelModal({ id: this.getAttribute('data-use-model'), kind: this.getAttribute('data-use-kind'), display_name: this.getAttribute('data-use-model'), cost: 1, enabled: true, sort_order: 100, notes: '' });
+      });
+    }
+  }
+
+  function channelFormValues(kind) {
+    var form = document.querySelector('[data-channel-form="' + kind + '"]');
+    if (!form) return null;
+    return {
+      base_url: form.querySelector('[name="base_url"]').value.trim(),
+      api_key: form.querySelector('[name="api_key"]').value.trim(),
+      enabled: form.querySelector('[name="enabled"]').checked
+    };
+  }
+
+  function saveChannelForm(form) {
+    var kind = form.getAttribute('data-channel-form');
+    var values = channelFormValues(kind);
+    if (!values) return;
+    var body = { base_url: values.base_url, enabled: values.enabled };
+    if (values.api_key) body.api_key = values.api_key;
+    var buttons = form.querySelectorAll('button');
+    for (var i = 0; i < buttons.length; i++) buttons[i].disabled = true;
+    api('/channels/' + kind, { method: 'PUT', body: body }).then(function () {
+      toast(KIND_LABELS[kind] + '配置已保存');
+      return loadOverview();
+    }).catch(function (err) {
+      toast(err.message || '保存失败', 'err');
+      for (var i = 0; i < buttons.length; i++) buttons[i].disabled = false;
+    });
+  }
+
+  function testChannel(kind) {
+    var values = channelFormValues(kind);
+    if (!values) return;
+    var body = { base_url: values.base_url };
+    if (values.api_key) body.api_key = values.api_key;
+    state.testResults[kind] = { pending: true };
+    var btn = document.querySelector('[data-test-kind="' + kind + '"]');
+    if (btn) { btn.disabled = true; btn.textContent = '测试中…'; }
+    api('/channels/' + kind + '/test', { method: 'POST', body: body }).then(function (res) {
+      state.testResults[kind] = res;
+      renderChannels();
+      switchView(state.view);
+    }).catch(function (err) {
+      state.testResults[kind] = { ok: false, message: err.message || '测试失败' };
+      renderChannels();
+      switchView(state.view);
+    });
+  }
+
+  function renderModels() {
+    var overview = state.overview;
+    if (!overview) return;
+    var models = overview.models || [];
+    var order = { chat: 0, image: 1, video: 2, audio: 3 };
+    models = models.slice().sort(function (a, b) {
+      var ka = (a.modes && a.modes[0]) || '';
+      var kb = (b.modes && b.modes[0]) || '';
+      return (order[ka] || 9) - (order[kb] || 9) || Number(a.sort_order || 100) - Number(b.sort_order || 100) || String(a.id).localeCompare(String(b.id));
+    });
+    var rows = '';
+    for (var i = 0; i < models.length; i++) {
+      var m = models[i];
+      var kind = (m.modes && m.modes[0]) || 'chat';
+      rows += '<tr>' +
+        '<td><span class="pill">' + esc(KIND_LABELS[kind] || kind) + '</span></td>' +
+        '<td class="mono">' + esc(m.id) + '</td>' +
+        '<td>' + esc(m.display_name || '-') + '</td>' +
+        '<td>' + fmtNum(m.cost) + '</td>' +
+        '<td>' + esc(m.sort_order === undefined ? 100 : m.sort_order) + '</td>' +
+        '<td><span class="pill ' + (m.enabled ? 'ok' : 'muted') + '">' + (m.enabled ? '启用' : '停用') + '</span></td>' +
+        '<td><div class="actions"><button type="button" class="btn sm" data-edit-model="' + esc(m.id) + '">编辑</button><button type="button" class="btn sm danger" data-del-model="' + esc(m.id) + '">删除</button></div></td>' +
+        '</tr>';
+    }
+    var html = '<div class="view-head"><div class="hint">模型 ID 会原样发送给对应渠道的接口；每个模型归属一个渠道，每次调用按设定额度预扣，失败自动退回。</div><button type="button" class="btn primary" id="add-model-btn">+ 新增模型</button></div>' +
+      '<div class="table-wrap">' + (rows ? '<table><thead><tr><th>渠道</th><th>模型 ID</th><th>显示名</th><th>每次扣额度</th><th>排序</th><th>状态</th><th>操作</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty">还没有配置模型。点击右上角「新增模型」，为已配置好的渠道添加可用模型。</div>') + '</div>';
+    $('view-models').innerHTML = html;
+    var add = $('add-model-btn');
+    if (add) add.addEventListener('click', function () { openModelModal(null); });
+    var editButtons = $('view-models').querySelectorAll('[data-edit-model]');
+    for (var e = 0; e < editButtons.length; e++) {
+      editButtons[e].addEventListener('click', function () {
+        var id = this.getAttribute('data-edit-model');
+        for (var k = 0; k < models.length; k++) {
+          if (models[k].id === id) { openModelModal(models[k]); break; }
+        }
+      });
+    }
+    var delButtons = $('view-models').querySelectorAll('[data-del-model]');
+    for (var d = 0; d < delButtons.length; d++) {
+      delButtons[d].addEventListener('click', function () {
+        var id = this.getAttribute('data-del-model');
+        if (!confirm('确定删除模型「' + id + '」吗？删除后好友端将不能再选择该模型。')) return;
+        api('/models/' + encodeURIComponent(id), { method: 'DELETE' }).then(function () {
+          toast('模型已删除');
+          return loadOverview();
+        }).catch(function (err) { toast(err.message || '删除失败', 'err'); });
+      });
+    }
+  }
+
+  function openModal(html, wide) {
+    $('modal-root').innerHTML = '<div class="modal-overlay" data-modal-overlay><div class="modal' + (wide ? ' wide' : '') + '" role="dialog" aria-modal="true">' + html + '</div></div>';
+    var overlay = $('modal-root').querySelector('[data-modal-overlay]');
+    overlay.addEventListener('click', function (ev) {
+      if (ev.target === overlay) closeModal();
+    });
+    var cancel = $('modal-root').querySelector('[data-modal-cancel]');
+    if (cancel) cancel.addEventListener('click', closeModal);
+  }
+  function closeModal() { $('modal-root').innerHTML = ''; }
+
+  function openModelModal(model) {
+    var isEdit = Boolean(model && model.id);
+    var current = model || { kind: 'chat', id: '', display_name: '', cost: 1, enabled: true, sort_order: 100, notes: '' };
+    var kind = (current.modes && current.modes[0]) || current.kind || 'chat';
+    var options = ['chat', 'image', 'video', 'audio'].map(function (k) {
+      return '<option value="' + k + '"' + (kind === k ? ' selected' : '') + '>' + KIND_LABELS[k] + '</option>';
+    }).join('');
+    openModal(
+      '<h2>' + (isEdit ? '编辑模型' : '新增模型') + '</h2><p class="modal-sub">模型 ID 需与渠道上游接口中的模型名称一致，例如 gpt-5.4、gpt-image-1。</p>' +
+      '<form id="model-form">' +
+        '<div class="modal-row"><label class="field"><span>所属渠道</span><select name="kind">' + options + '</select></label><label class="field"><span>模型 ID</span><input name="id" value="' + esc(current.id || '') + '" ' + (isEdit ? 'readonly' : '') + ' placeholder="例如 gpt-5.4" required></label></div>' +
+        '<div class="modal-row"><label class="field"><span>显示名称</span><input name="display_name" value="' + esc(current.display_name || '') + '" placeholder="留空则使用模型 ID"></label><label class="field"><span>每次调用扣除额度</span><input name="cost" type="number" min="0" step="0.0001" value="' + esc(fmtNum(current.cost === undefined ? 1 : current.cost)) + '" required></label></div>' +
+        '<div class="modal-row"><label class="field"><span>排序（越小越靠前）</span><input name="sort_order" type="number" step="1" value="' + esc(current.sort_order === undefined ? 100 : current.sort_order) + '"></label><label class="field"><span>状态</span><select name="enabled"><option value="true"' + (current.enabled !== false ? ' selected' : '') + '>启用</option><option value="false"' + (current.enabled === false ? ' selected' : '') + '>停用</option></select></label></div>' +
+        '<label class="field"><span>备注（可选）</span><input name="notes" value="' + esc(current.notes || '') + '" placeholder="例如：画质高、适合海报"></label>' +
+        '<div class="modal-actions"><button type="button" class="btn ghost" data-modal-cancel>取消</button><button type="submit" class="btn primary" id="model-save-btn">保存模型</button></div>' +
+      '</form>', false);
+    $('model-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var form = this;
+      var btn = $('model-save-btn');
+      btn.disabled = true;
+      var body = {
+        id: form.querySelector('[name="id"]').value.trim(),
+        kind: form.querySelector('[name="kind"]').value,
+        display_name: form.querySelector('[name="display_name"]').value.trim(),
+        cost: Number(form.querySelector('[name="cost"]').value),
+        sort_order: Number(form.querySelector('[name="sort_order"]').value || 100),
+        enabled: form.querySelector('[name="enabled"]').value === 'true',
+        notes: form.querySelector('[name="notes"]').value.trim()
+      };
+      api('/models', { method: 'POST', body: body }).then(function () {
+        closeModal();
+        toast(isEdit ? '模型已更新' : '模型已添加');
+        return loadOverview();
+      }).catch(function (err) {
+        toast(err.message || '保存失败', 'err');
+        btn.disabled = false;
+      });
+    });
+  }
+
+  function renderUsers() {
+    var overview = state.overview;
+    if (!overview) return;
+    var users = overview.users || [];
+    var rows = '';
+    for (var i = 0; i < users.length; i++) {
+      var u = users[i];
+      var isAdmin = u.role === 'admin';
+      var actions = '';
+      if (!isAdmin) {
+        actions = '<button type="button" class="btn sm" data-user-quota="' + esc(u.id) + '">调整额度</button>' +
+          '<button type="button" class="btn sm" data-user-ledger="' + esc(u.id) + '">流水</button>' +
+          '<button type="button" class="btn sm" data-user-password="' + esc(u.id) + '">重置密码</button>' +
+          '<button type="button" class="btn sm" data-user-status="' + esc(u.id) + '">' + (u.disabled ? '启用' : '停用') + '</button>' +
+          '<button type="button" class="btn sm danger" data-user-delete="' + esc(u.id) + '">删除</button>';
+      } else {
+        actions = '<span class="pill gold">管理员账号</span><button type="button" class="btn sm" data-user-password="' + esc(u.id) + '">修改密码</button>';
+      }
+      rows += '<tr>' +
+        '<td><strong>' + esc(u.username) + '</strong>' + (isAdmin ? ' <span class="pill gold">管理员</span>' : '') + '</td>' +
+        '<td>' + esc(u.display_name || '-') + '</td>' +
+        '<td>' + (u.disabled ? '<span class="pill danger">已停用</span>' : '<span class="pill ok">正常</span>') + '</td>' +
+        '<td class="user-quota">' + fmtNum(u.balance) + '<small>额度</small></td>' +
+        '<td>' + fmtTime(u.created_at) + '</td>' +
+        '<td><div class="actions">' + actions + '</div></td>' +
+        '</tr>';
+    }
+    var html = '<div class="view-head"><div class="hint">好友只能通过你创建的账号登录，不支持自助注册。额度可按正数发放、负数扣减。</div><button type="button" class="btn primary" id="add-user-btn">+ 新建账号</button></div>' +
+      '<div class="table-wrap">' + (rows ? '<table><thead><tr><th>用户名</th><th>显示名称</th><th>状态</th><th>余额</th><th>创建时间</th><th>操作</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty">还没有好友账号。点击右上角「新建账号」创建第一个账号并发放额度。</div>') + '</div>';
+    $('view-users').innerHTML = html;
+    $('add-user-btn').addEventListener('click', openCreateUserModal);
+    bindUserAction('data-user-quota', openQuotaModal);
+    bindUserAction('data-user-ledger', openLedgerModal);
+    bindUserAction('data-user-password', openPasswordModal);
+    bindUserAction('data-user-status', toggleUserStatus);
+    bindUserAction('data-user-delete', deleteUser);
+  }
+
+  function bindUserAction(attr, handler) {
+    var buttons = $('view-users').querySelectorAll('[' + attr + ']');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () {
+        var id = this.getAttribute(attr);
+        handler(id);
+      });
+    }
+  }
+  function getUser(id) {
+    var users = (state.overview && state.overview.users) || [];
+    for (var i = 0; i < users.length; i++) if (users[i].id === id) return users[i];
+    return null;
+  }
+
+  function openCreateUserModal() {
+    openModal(
+      '<h2>新建好友账号</h2><p class="modal-sub">账号由管理员创建后分发给朋友，朋友无需注册。用户名会作为登录账号。</p>' +
+      '<form id="create-user-form">' +
+        '<div class="modal-row"><label class="field"><span>用户名</span><input name="username" placeholder="2-24 位小写字母/数字/下划线" required></label><label class="field"><span>显示名称</span><input name="display_name" placeholder="例如 小明"></label></div>' +
+        '<div class="modal-row"><label class="field"><span>初始密码</span><input name="password" type="password" placeholder="至少 6 位" required></label><label class="field"><span>初始额度</span><input name="quota" type="number" min="0" step="0.0001" value="0"></label></div>' +
+        '<div class="modal-actions"><button type="button" class="btn ghost" data-modal-cancel>取消</button><button type="submit" class="btn primary" id="create-user-submit">创建账号</button></div>' +
+      '</form>', false);
+    $('create-user-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var form = this;
+      var btn = $('create-user-submit');
+      btn.disabled = true;
+      api('/users', { method: 'POST', body: {
+        username: form.querySelector('[name="username"]').value.trim(),
+        display_name: form.querySelector('[name="display_name"]').value.trim(),
+        password: form.querySelector('[name="password"]').value,
+        quota: Number(form.querySelector('[name="quota"]').value || 0)
+      } }).then(function () {
+        closeModal();
+        toast('账号已创建');
+        return loadOverview();
+      }).catch(function (err) {
+        toast(err.message || '创建失败', 'err');
+        btn.disabled = false;
+      });
+    });
+  }
+
+  function openQuotaModal(id) {
+    var u = getUser(id);
+    if (!u) return;
+    openModal(
+      '<h2>调整额度</h2><p class="modal-sub">' + esc(u.username) + ' 当前余额：<strong>' + fmtNum(u.balance) + '</strong>。输入正数发放额度，输入负数扣减额度。</p>' +
+      '<form id="quota-form">' +
+        '<label class="field"><span>增减数额</span><input name="amount" type="number" step="0.0001" placeholder="例如 100 或 -10" required></label>' +
+        '<label class="field"><span>备注</span><input name="note" placeholder="例如 活动赠送 / 预扣修正"></label>' +
+        '<div class="modal-actions"><button type="button" class="btn ghost" data-modal-cancel>取消</button><button type="submit" class="btn primary" id="quota-submit">确认调整</button></div>' +
+      '</form>', false);
+    $('quota-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var form = this;
+      var btn = $('quota-submit');
+      btn.disabled = true;
+      api('/users/' + id + '/quota', { method: 'POST', body: { amount: Number(form.querySelector('[name="amount"]').value), note: form.querySelector('[name="note"]').value.trim() } }).then(function () {
+        closeModal();
+        toast('额度已调整');
+        return loadOverview();
+      }).catch(function (err) {
+        toast(err.message || '调整失败', 'err');
+        btn.disabled = false;
+      });
+    });
+  }
+
+  function openPasswordModal(id) {
+    var u = getUser(id);
+    if (!u) return;
+    var isSelf = u.role === 'admin';
+    openModal(
+      '<h2>' + (isSelf ? '修改管理员密码' : '重置密码') + '</h2><p class="modal-sub">为 ' + esc(u.username) + ' 设置新的登录密码（至少 6 位）。</p>' +
+      '<form id="password-form">' +
+        '<label class="field"><span>新密码</span><input name="password" type="password" placeholder="至少 6 位" required></label>' +
+        '<div class="modal-actions"><button type="button" class="btn ghost" data-modal-cancel>取消</button><button type="submit" class="btn primary" id="password-submit">保存新密码</button></div>' +
+      '</form>', false);
+    $('password-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var btn = $('password-submit');
+      btn.disabled = true;
+      api('/users/' + id + '/password', { method: 'POST', body: { password: this.querySelector('[name="password"]').value } }).then(function () {
+        closeModal();
+        toast('密码已重置');
+      }).catch(function (err) {
+        toast(err.message || '重置失败', 'err');
+        btn.disabled = false;
+      });
+    });
+  }
+
+  function toggleUserStatus(id) {
+    var u = getUser(id);
+    if (!u) return;
+    var next = !u.disabled;
+    if (next && !confirm('确定停用账号「' + u.username + '」吗？停用后该好友将无法登录使用。')) return;
+    api('/users/' + id + '/status', { method: 'POST', body: { disabled: next } }).then(function () {
+      toast(next ? '账号已停用' : '账号已启用');
+      return loadOverview();
+    }).catch(function (err) { toast(err.message || '操作失败', 'err'); });
+  }
+
+  function deleteUser(id) {
+    var u = getUser(id);
+    if (!u) return;
+    if (!confirm('确定删除账号「' + u.username + '」吗？该账号的余额与流水会一并删除，无法恢复。')) return;
+    api('/users/' + id, { method: 'DELETE' }).then(function () {
+      toast('账号已删除');
+      return loadOverview();
+    }).catch(function (err) { toast(err.message || '删除失败', 'err'); });
+  }
+
+  function ledgerKindLabel(kind) {
+    if (kind === 'charge') return '扣费';
+    if (kind === 'refund') return '退款';
+    if (kind === 'grant') return '发放';
+    if (kind === 'adjust') return '调整';
+    return kind || '-';
+  }
+
+  function openLedgerModal(id) {
+    var u = getUser(id);
+    if (!u) return;
+    openModal('<h2>' + esc(u.username) + ' 的额度流水</h2><p class="modal-sub">最近 100 条扣费、退款、发放与调整记录。</p><div id="ledger-body"><div class="empty">加载中…</div></div><div class="modal-actions"><button type="button" class="btn ghost" data-modal-cancel>关闭</button></div>', true);
+    api('/users/' + id + '/ledger?limit=100').then(function (data) {
+      var body = $('ledger-body');
+      if (!body) return;
+      var rows = data.rows || [];
+      if (!rows.length) {
+        body.innerHTML = '<div class="empty">暂无额度流水</div>';
+        return;
+      }
+      var html = '<div class="ledger-scroll"><table class="ledger-table"><thead><tr><th>时间</th><th>类型</th><th>数额</th><th>余额</th><th>模型</th><th>备注</th></tr></thead><tbody>';
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var amount = Number(r.amount || 0);
+        html += '<tr><td>' + fmtTime(r.created_at) + '</td><td>' + esc(ledgerKindLabel(r.kind)) + '</td><td class="' + (amount >= 0 ? 'amount-plus' : 'amount-minus') + '">' + (amount > 0 ? '+' : '') + fmtNum(amount) + '</td><td>' + fmtNum(r.balance_after) + '</td><td class="mono">' + esc(r.model || '-') + '</td><td>' + esc(r.note || '-') + '</td></tr>';
+      }
+      html += '</tbody></table></div>';
+      body.innerHTML = html;
+    }).catch(function (err) {
+      var body = $('ledger-body');
+      if (body) body.innerHTML = '<div class="empty">' + esc(err.message || '读取流水失败') + '</div>';
+    });
+  }
+
+  document.getElementById('login-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var btn = $('login-submit');
+    var user = $('login-user').value.trim();
+    var pass = $('login-pass').value;
+    $('login-error').textContent = '';
+    if (!user || !pass) { $('login-error').textContent = '请输入账号和密码'; return; }
+    btn.disabled = true;
+    btn.textContent = '登录中…';
+    login(user, pass).then(function () {
+      $('login-pass').value = '';
+    }).catch(function (err) {
+      $('login-error').textContent = err.message || '登录失败';
+    }).finally(function () {
+      btn.disabled = false;
+      btn.textContent = '登录管理后台';
+    });
+  });
+
+  document.querySelectorAll('.nav button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      switchView(this.getAttribute('data-view'));
+    });
+  });
+  $('logout-btn').addEventListener('click', function () {
+    clearSession();
+    state.overview = null;
+    state.testResults = {};
+    showLogin();
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') closeModal();
+  });
+
+  if (loadSession()) {
+    loadOverview().catch(function (err) {
+      clearSession();
+      showLogin(err && err.message ? err.message : '登录已失效，请重新登录');
+    });
+  } else {
+    showLogin();
+  }
+})();
+</script>
+</body>
+</html>
